@@ -10,13 +10,14 @@ app-launcher menu or tiled dashboard as a plain-text layout file (`r3c6 = !butto
 and `script.ps1` slices the background into a grid of PNG tiles and draws every element onto
 them. Since **v1.1.0** there's also a **layout editor**: a live preview of the grid where you
 click a tile, pick pictures from thumbnails and nudge settings with − / + buttons, and it writes
-the same text lines for you.
+the same text lines for you. **v1.2.0** adds the **canvas**: windows and elements drawn straight
+onto the remote's page wallpaper.
 
-[![Latest release](https://img.shields.io/badge/release-v1.1.0-c46a0a)](CHANGELOG.md)
+[![Latest release](https://img.shields.io/badge/release-v1.2.0-c46a0a)](CHANGELOG.md)
 &nbsp;Windows · PowerShell 7 · ImageMagick bundled · runs 100% on your PC
 
-**Contents:** [What's new in 1.1.0](#whats-new-in-110) · [Download & first run](#download--first-run) ·
-[The layout editor](#the-layout-editor) · [How it works](#how-it-works) ·
+**Contents:** [What's new](#whats-new-in-120) · [Download & first run](#download--first-run) ·
+[The layout editor](#the-layout-editor) · [Canvas & windows](#canvas--windows) · [How it works](#how-it-works) ·
 [Requirements](#requirements) · [Folder structure](#folder-structure) ·
 [Running the script](#running-the-script) ·
 [Walkthrough](#walkthrough-from-layout-file-to-tile-set) · [Gallery](#gallery-the-rest-of-the-samples) ·
@@ -26,6 +27,20 @@ the same text lines for you.
 [Sharing](#sharing-the-project-github-zip) · [Credits](#credits--licences)
 
 ---
+
+## What's new in 1.2.0
+
+- 🪟 **Windows** — `!window` draws a rounded border with a **transparent** or **solid-colour**
+  centre over the cells you choose, for sensor and select widgets.
+- 🎯 **Draw on canvas** — a switch in every element's settings that paints the element onto the
+  remote's page wallpaper instead of a tile, with X / Y nudges.
+- 🖱️ **Drag to move** — drag the dashed box of the line you're editing to move it to other tiles.
+- 📱 **Whole remote screen** view and a **Canvas wallpaper** setting in the editor.
+- 🖼️ **PNG wallpapers** — backgrounds are written as PNG, transparency kept.
+- 🗂️ **Works on every grid size** — 2×3, 4×6, 6×9 and 8×12.
+
+See [Canvas & windows](#canvas--windows); the full list is in the [changelog](CHANGELOG.md) and
+[docs/release-notes/v1.2.0.md](docs/release-notes/v1.2.0.md).
 
 ## What's new in 1.1.0
 
@@ -39,14 +54,13 @@ the same text lines for you.
 - 🎨 **Six themes** and a **Remote builder** button that jumps to the Remote Self-Control Builder.
 - 📦 **One-click GitHub zip** with oversized backgrounds shrunk inside the zip.
 
-The full list is in the [changelog](CHANGELOG.md); the release notes are in
-[docs/release-notes/v1.1.0.md](docs/release-notes/v1.1.0.md).
+The release notes are in [docs/release-notes/v1.1.0.md](docs/release-notes/v1.1.0.md).
 
 ---
 
 ## Download & first run
 
-1. Download **`Image_Fusionner-v1.1.0.zip`** from the
+1. Download **`Image_Fusionner-v1.2.0.zip`** from the
    [Releases](../../releases) page (or **Code → Download ZIP**).
 2. Right-click the zip → **Properties** → tick **Unblock** → **OK** (stops Windows from
    blocking the scripts), then **Extract All…** anywhere you like — Desktop, Documents, a USB stick.
@@ -82,6 +96,9 @@ picture), and the line you're editing gets a dashed one — here a four-tile fra
 buttons:
 
 ![Four tiles selected along the bottom row, with the frame line that covers them open in the inspector](docs/images/tile-selection.png)
+
+To **move** a line, drag its dashed box onto other tiles (one undo step; the ghost turns red if it
+would leave the grid).
 
 The left column holds the layout's own settings — grid size, background, diorama effect — and
 the **View** switches (tile grid, tile names, save automatically).
@@ -159,6 +176,57 @@ clicking it again goes back to that same tab instead of opening another.
 | **Ctrl+Z** / **Ctrl+Y** | Undo / redo |
 | Arrow keys | Move between tiles |
 | **Esc** | Clear the selection / close a picker |
+
+---
+
+## Canvas & windows
+
+Tiles are 90×90 pictures, but the remote's **page** is bigger: it has a **wallpaper** behind the
+tiles. The **canvas** is that wallpaper at the remote's screen size (480×854). Anything drawn on
+the canvas sits *behind* the tiles, so it shows through transparent tiles — which is how you put
+a frame around a sensor or select widget, or draw something that doesn't have to stop at a tile
+edge.
+
+![The editor's Whole remote screen view: two windows above a row of round buttons, with the window settings open on the right](docs/images/canvas-window.png)
+
+Make the tiles transparent (`!background = transparent`), pick a wallpaper with
+**Canvas wallpaper** (`!canvas = <background>`), then either:
+
+- add a **window** — **Add line → Window (on canvas)**, or by hand:
+
+  ```text
+  r2c1, r2c2 = !window [style=Beveled 3D, color=#c0c0c0, thickness=6]
+  r2c3, r2c4 = !window [center=#1e3a5f, opacity=70, color=white, thickness=5, roundness=14]
+  ```
+
+  The first leaves a see-through centre (the widget shows through); the second fills it with a
+  colour at 70 % opacity. A window covers its cells exactly, so it lines up with a `!frame` on the
+  tiles next to it. The window's *Settings* hold centre, opacity, border colour, thickness,
+  roundness, style, gap from the cell edge and X / Y offset.
+
+- or switch an element to the canvas — open its **Settings** and turn on **Draw on canvas**
+  (`[canvas=yes]`). It's drawn exactly as it would be on its tile, on the wallpaper at the tile's
+  place; **Canvas X** / **Canvas Y** (`canvasx`, `canvasy`) nudge it in pixels. Lines with an
+  element on the canvas show a **Canvas** chip.
+
+**Render tiles** saves the result next to your wallpapers, named like the tiles:
+`Output_Images\Backgrounds\<layout>_canvas-<wallpaper>-<elements>.png`. Upload that PNG as the
+page background on the remote.
+
+![The rendered canvas: two windows and a round button on the wallpaper](docs/images/canvas-output.png)
+
+Turn on **View → Whole remote screen** to see the page the way the remote shows it: canvas behind,
+tiles on top. In the normal Tiles view the canvas is shown behind each tile.
+
+**Good to know**
+
+- A canvas element under an *opaque* tile is hidden by the tile, exactly as on the remote — use
+  `!background = transparent` (or `!clear`) on tiles that should show the canvas through.
+- The canvas follows the grid: cells are 480 ÷ columns pixels wide (2×3: 240, 4×6: 120, 6×9: 80,
+  8×12: 60) and the grid starts 105 px from the top, as on a Remote 3. If your page is offset, a
+  layout can override it with `!canvasgrid = left, top, cell, tile` (pixels, or `auto`).
+- Wallpapers (including the plain ones from `Source_Images\Backgrounds`) are written as PNG, so
+  transparency is kept; old `.jpg` wallpapers are recycled the first time you render.
 
 ---
 
@@ -254,6 +322,7 @@ Image_Fusionner\
         Images\                   <- *.png, referenced with !image (spanning art & banners)
 
     Output_Images\                <- THE FINISHED PLATE: generated tiles + preview sheets, auto-created
+        Backgrounds\            <- the remote wallpapers (PNG) and canvas images
 
     VERSION                      <- the release number shown in the editor
     CHANGELOG.md                 <- what changed in each release
@@ -504,6 +573,8 @@ run against, optionally sets a diorama effect, and then lists per-tile instructi
 !background = *all*         # process every image in Source_Images\Backgrounds
 !background = sunset        # process only sunset.<ext> (matched without the extension)
 !diorama = Tilt-shift        # optional per-layout effect override — see Diorama effects
+!canvas = sunset            # wallpaper the canvas (windows, [canvas=yes] elements) is drawn on
+!canvasgrid = 0, 105, auto, auto   # optional: left, top, cell, tile in pixels — see Canvas & windows
 ```
 
 `!grid` is `<columns>x<rows>`; all four supported grids share a 2:3 aspect ratio (`4x6` = 4 wide
@@ -542,6 +613,7 @@ r1c1, r1c2, r2c1, r2c2 = !logo = netflix
 | `!border` | `!border` | — | Greyscales the listed "window" tiles and draws a frame on the tiles that abut them. |
 | `!frame` | `!frame` | — | The inverse of `!border`: frames an "island" of tiles on its outward edges. |
 | `!clear` | `!clear` | — | Makes the tile's background transparent (or faded, with an opacity override). |
+| `!window` | `!window [center=transparent]` | — | A border with a transparent or coloured centre, drawn on the **canvas** (the page wallpaper) over the listed tiles. See [Canvas & windows](#canvas--windows). |
 
 Asset names are given **without** the `.png` extension, and every asset must be a PNG.
 `!boarder` is accepted as a spelling alias of `!border`; `!banner` as an alias of `!image`.
@@ -587,6 +659,8 @@ the gallery snippets above are full of these in practice (`[radius=15, size=65, 
 !text   = "LIVE"  [font=DejaVu-Sans, size=16, color=yellow, gravity=South, bold=yes]
 !border           [style=Raised, color=white, thickness=12, roundness=20]
 !frame            [style=Raised, color=white, thickness=10, roundness=20, greyscale=yes]
+!window           [center=#1e3a5f, opacity=70, color=white, thickness=5, roundness=14]
+!button = play    [canvas=yes, canvasx=2, canvasy=-1]
 ```
 
 Recognised keys (aliases in parentheses):
@@ -598,17 +672,22 @@ Recognised keys (aliases in parentheses):
 | `y` (`posy`) | all | vertical offset in pixels from the gravity anchor |
 | `opacity` (`op`, `o`) | button / icon / logo / overlay / image / clear | `0`–`100` |
 | `radius` (`r`, `corner`) | icon / logo | rounded-corner radius in pixels |
-| `color` (`colour`, `c`) | icon (recolour) / text | colour name or `#RRGGBB` |
+| `color` (`colour`, `c`) | icon (recolour) / text / window border | colour name or `#RRGGBB` |
 | `font` (`f`) | text | ImageMagick font name |
 | `bold` (`b`) | text | `yes`/`no` — faux bold |
 | `italic` (`i`, `italics`) | text | `yes`/`no` — faux italic (shear) |
 | `underline` (`u`, `ul`) | text | `yes`/`no` — draw an underline rule |
 | `gravity` (`g`) | text / image | ImageMagick gravity: `Center`, `North`, `South`, … |
 | `aspect` (`ar`) | image | `yes` = fit within the block, `no` = stretch to fill |
-| `style` (`st`) | border / frame | `Flat Solid` / `Beveled 3D` / `Raised` |
-| `thickness` (`t`, `width`) | border / frame | stripe width in pixels |
-| `roundness` (`round`) | border / frame | outer-corner radius in pixels |
+| `style` (`st`) | border / frame / window | `Flat Solid` / `Beveled 3D` / `Raised` |
+| `thickness` (`t`, `width`) | border / frame / window | stripe width in pixels |
+| `roundness` (`round`) | border / frame / window | outer-corner radius in pixels |
 | `greyscale` (`grey`, `gs`) | frame | `yes`/`no` — desaturate the tiles surrounding the island |
+| `canvas` (`oncanvas`) | button / icon / logo / overlay / image / text | `yes` = draw on the canvas (page wallpaper) instead of the tile |
+| `canvasx` (`cx`), `canvasy` (`cy`) | the same | nudge on the canvas, in canvas pixels |
+| `center` (`centre`, `fill`) | window | `transparent` (a see-through hole) or a colour |
+| `opacity` | window | opacity of a coloured centre, `0`–`100` |
+| `inset` (`margin`, `pad`) | window | gap in pixels between the window and its cells' edge |
 
 Yes/no keys accept `y/yes/on/true` and `n/no/off/false`.
 
@@ -666,6 +745,10 @@ from a gravity anchor, and opacity is `0`–`100`. Current defaults:
 - **Border** — style `Flat Solid`, colour `black`, thickness `3`, roundness `25`.
 - **Frame** — style `Flat Solid`, colour `black`, thickness `5`, roundness `16`, surrounding
   tiles left in colour (`greyscale = no`).
+- **Window** — style `Flat Solid`, border colour `white`, thickness `4`, roundness `16`, centre
+  `transparent` (opacity `100` when coloured), inset `0`.
+- **Canvas** — the remote screen is `480x854` px (`$RemoteBackgroundWidth` / `Height`); the grid starts
+  at left `0`, top `105`; cell and tile size are `auto` (cell = 480 ÷ columns, tile = the whole cell).
 - **Diorama** — off by default; tilt-shift and shadowbox each have their own blur/focus/shadow
   tuning variables alongside the mode switch.
 - **Output encoding** — zlib compression level `9`, adaptive row filter, metadata stripped,
@@ -712,6 +795,16 @@ Merged groups use the row/column span plus an index within the group instead of 
 ```
 
 Real example: `jump_menu_r1-1c1-4-brass-text_activity_menu-1.png`.
+
+### Wallpapers and canvas images
+
+```
+Output_Images\Backgrounds\<Background>.png                             <- the remote wallpaper (480x854)
+Output_Images\Backgrounds\<LayoutName>_canvas-<wallpaper>-<tags>.png   <- a layout's canvas image
+```
+
+The canvas image is named like the tiles: the layout (folder name with `&&` → `-`, lower-cased)
+then `_canvas-`, the wallpaper and the elements drawn on it (`window`, `button_round_thick_black`, …).
 
 ### The `&&` filename trick
 
@@ -780,7 +873,7 @@ the output folders.)
 ## Sharing the project (GitHub zip)
 
 Double-click **`Make GitHub zip.cmd`**. It builds `Image_Fusionner-v<version>.zip` (for this release
-`Image_Fusionner-v1.1.0.zip`, named from the `VERSION` file) in the folder *above* the project, containing everything needed to run it and nothing that's generated:
+`Image_Fusionner-v1.2.0.zip`, named from the `VERSION` file) in the folder *above* the project, containing everything needed to run it and nothing that's generated:
 
 - left out: `Output_Images\`, `Bin\db\`, `Bin\gui_backups\`, `Bin\gui_cache\`, the editor's logs,
   and any `.zip` files;
@@ -792,14 +885,14 @@ The same rules are in `.gitignore`, so a repository made from this folder skips 
 
 `Bin\magick.exe` and friends are over GitHub's 25 MB limit for drag-and-drop uploads in the
 web page. Push with **git** or **GitHub Desktop** (limit 100 MB per file), or attach the zip to a
-**Release** (limit 2 GB) — which is how `Image_Fusionner-v1.1.0.zip` is published.
+**Release** (limit 2 GB) — which is how `Image_Fusionner-v1.2.0.zip` is published.
 
 ### Making a release
 
-1. Put the new number in `VERSION` (e.g. `1.1.0`) and add a section to `CHANGELOG.md`.
-2. Double-click **`Make GitHub zip.cmd`** → `Image_Fusionner-v1.1.0.zip`.
-3. On GitHub: **Releases → Draft a new release**, tag `v1.1.0`, title *Image_Fusionner 1.1.0*,
-   paste `docs/release-notes/v1.1.0.md` as the description, attach the zip, **Publish**.
+1. Put the new number in `VERSION` (e.g. `1.2.0`) and add a section to `CHANGELOG.md`.
+2. Double-click **`Make GitHub zip.cmd`** → `Image_Fusionner-v1.2.0.zip`.
+3. On GitHub: **Releases → Draft a new release**, tag `v1.2.0`, title *Image_Fusionner 1.2.0*,
+   paste `docs/release-notes/v1.2.0.md` as the description, attach the zip, **Publish**.
 
 ---
 
