@@ -3,6 +3,32 @@
 All notable changes to Image_Fusionner. Version numbers follow [Semantic Versioning](https://semver.org/);
 the current one is in the `VERSION` file.
 
+## [1.3.0] — 2026-12-27
+
+Special effects, image quality and exact wallpaper alignment. Existing layouts keep working.
+
+### Added
+- **Special effects** — `!effect = none | Dim | Blur | Vignette | Grain | Pixelate | Frosted glass |
+  Tilt-shift | Shadowbox`, with a global `$SpecialEffect` and a strength setting per effect.
+  Background effects are applied before the background is split into tiles; *Frosted glass* and
+  *Shadowbox* act on `!border` windows.
+- **Image quality** — `!quality = standard | high | low` per layout. *High* keeps full 32-bit colour
+  and sharpens the background; *Low* uses a dithered 128-colour palette for much smaller files.
+- **Editor:** *Special effect* and *Image quality* selects in *This layout*, both with a simulated
+  preview; a *Remote top bar* view that draws the top area of the real remote in *Whole remote screen*.
+- **WebP** pictures for buttons, icons, images, logos and overlays (a `.png` of the same name wins).
+  Everything still renders to PNG.
+
+### Changed
+- The *Diorama effect* setting is now **Special effect** (`$SpecialEffect`, `!effect`). `$DioramaMode`
+  and `!diorama` are still read.
+- The editor's effect list no longer has a "use script setting" entry; **None** is the default.
+- Tile backgrounds are cut from exactly the part of the wallpaper the grid covers, so they look
+  slightly more zoomed in than before.
+
+### Fixed
+- Tiles not lining up with the canvas wallpaper, especially after changing the grid size.
+
 ## [1.2.0] — 2026-12-16
 
 The canvas release. Layouts can now draw onto the remote's whole screen as well as onto tiles. The

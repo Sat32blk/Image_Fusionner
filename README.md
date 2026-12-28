@@ -11,22 +11,40 @@ and `script.ps1` slices the background into a grid of PNG tiles and draws every 
 them. Since **v1.1.0** there's also a **layout editor**: a live preview of the grid where you
 click a tile, pick pictures from thumbnails and nudge settings with − / + buttons, and it writes
 the same text lines for you. **v1.2.0** adds the **canvas**: windows and elements drawn straight
-onto the remote's page wallpaper.
+onto the remote's page wallpaper. **v1.3.0** adds **special effects**, a per-layout **image quality**
+setting, and tiles that always line up with the wallpaper.
 
-[![Latest release](https://img.shields.io/badge/release-v1.2.0-c46a0a)](CHANGELOG.md)
+[![Latest release](https://img.shields.io/badge/release-v1.3.0-c46a0a)](CHANGELOG.md)
 &nbsp;Windows · PowerShell 7 · ImageMagick bundled · runs 100% on your PC
 
-**Contents:** [What's new](#whats-new-in-120) · [Download & first run](#download--first-run) ·
+**Contents:** [What's new](#whats-new-in-130) · [Download & first run](#download--first-run) ·
 [The layout editor](#the-layout-editor) · [Canvas & windows](#canvas--windows) · [How it works](#how-it-works) ·
 [Requirements](#requirements) · [Folder structure](#folder-structure) ·
 [Running the script](#running-the-script) ·
 [Walkthrough](#walkthrough-from-layout-file-to-tile-set) · [Gallery](#gallery-the-rest-of-the-samples) ·
-[Layout file reference](#layout-file-reference) · [Diorama effects](#diorama-effects) ·
+[Layout file reference](#layout-file-reference) · [Special effects](#special-effects) ·
 [Configuration](#configuration-reference) · [Output & naming](#output-structure--file-naming) ·
 [Caching](#caching-cleanup--preview) · [Troubleshooting](#troubleshooting) ·
 [Sharing](#sharing-the-project-github-zip) · [Credits](#credits--licences)
 
 ---
+
+## What's new in 1.3.0
+
+- ✨ **Special effects** — one setting per layout (`!effect`): **Dim**, **Blur**, **Vignette**,
+  **Noise / grain**, **Pixelate**, **Frosted glass**, plus the existing **Tilt-shift** and
+  **Shadowbox**. This replaces the *Diorama effect* setting; `!diorama` lines still work. See
+  [Special effects](#special-effects).
+- 🎚️ **Image quality** — `!quality = standard | high | low` per layout, with a simulated preview in
+  the editor. *Low* aims for the smallest files that still look good.
+- 🎯 **Tiles always line up with the wallpaper** — the tile background is cut from exactly the
+  part of the wallpaper the grid covers, on every grid size and for every layout.
+- 📱 **Remote top bar** — *Whole remote screen* now also draws the top area of the real remote.
+- 🖼️ **WebP pictures** — `.webp` files can be used for buttons, icons, images, logos and overlays
+  (a `.png` with the same name wins); everything still renders to PNG.
+- 🧹 The editor's effect list no longer has a "use script setting" entry; **None** is the default.
+
+See the [changelog](CHANGELOG.md) and [docs/release-notes/v1.3.0.md](docs/release-notes/v1.3.0.md).
 
 ## What's new in 1.2.0
 
@@ -60,7 +78,7 @@ The release notes are in [docs/release-notes/v1.1.0.md](docs/release-notes/v1.1.
 
 ## Download & first run
 
-1. Download **`Image_Fusionner-v1.2.0.zip`** from the
+1. Download **`Image_Fusionner-v1.3.0.zip`** from the
    [Releases](../../releases) page (or **Code → Download ZIP**).
 2. Right-click the zip → **Properties** → tick **Unblock** → **OK** (stops Windows from
    blocking the scripts), then **Extract All…** anywhere you like — Desktop, Documents, a USB stick.
@@ -86,7 +104,7 @@ down a few seconds after you close the editor's browser tab. (To watch what it's
 ### A live preview you can click
 
 The middle of the page is the layout drawn over its background, the same way `script.ps1`
-draws it — crop, buttons, icons, logos, text, borders, frames and the diorama effect. It's an
+draws it — crop, buttons, icons, logos, text, borders, frames and the special effect. It's an
 approximation; **Render tiles** makes the real output. Scroll the mouse wheel over it (or use
 − / + above it) to zoom.
 
@@ -100,7 +118,7 @@ buttons:
 To **move** a line, drag its dashed box onto other tiles (one undo step; the ghost turns red if it
 would leave the grid).
 
-The left column holds the layout's own settings — grid size, background, diorama effect — and
+The left column holds the layout's own settings — grid size, background, special effect, image quality — and
 the **View** switches (tile grid, tile names, save automatically).
 
 ### Settings that start where they are
@@ -560,7 +578,7 @@ r9c1, r9c2, r9c3, r9c4, r9c5, r9c6 = !image = roku banner
 ## Layout file reference
 
 A layout is a `.txt` file in `Grid_layout\`. It picks a grid size, chooses which background(s) to
-run against, optionally sets a diorama effect, and then lists per-tile instructions.
+run against, optionally sets a special effect and image quality, and then lists per-tile instructions.
 
 - Blank lines are ignored.
 - `#` starts a comment — everything after it on the line is dropped, whether the line is a whole
@@ -572,15 +590,27 @@ run against, optionally sets a diorama effect, and then lists per-tile instructi
 !grid = 4x6                 # one of: 2x3, 4x6, 6x9, 8x12 (anything else falls back to 4x6)
 !background = *all*         # process every image in Source_Images\Backgrounds
 !background = sunset        # process only sunset.<ext> (matched without the extension)
-!diorama = Tilt-shift        # optional per-layout effect override — see Diorama effects
+!effect = Dim               # optional per-layout special effect — see Special effects (old name: !diorama)
+!quality = standard         # optional image quality: standard | high | low
 !canvas = sunset            # wallpaper the canvas (windows, [canvas=yes] elements) is drawn on
 !canvasgrid = 0, 105, auto, auto   # optional: left, top, cell, tile in pixels — see Canvas & windows
 ```
 
 `!grid` is `<columns>x<rows>`; all four supported grids share a 2:3 aspect ratio (`4x6` = 4 wide
-× 6 tall = 24 tiles, `6x9` = 54 tiles, and so on). `!diorama` (`none` / `Tilt-shift` / `Shadowbox`,
-case-insensitive) overrides the script's global `$DioramaMode` for this layout only; leave it out
-to inherit the global setting.
+× 6 tall = 24 tiles, `6x9` = 54 tiles, and so on). `!effect` (`none`, `Dim`, `Blur`, `Vignette`,
+`Grain`, `Pixelate`, `Frosted glass`, `Tilt-shift`, `Shadowbox`; case-insensitive) overrides the
+script's global `$SpecialEffect` for this layout only; leave it out to inherit the global setting.
+`!diorama` is the old name and is still read.
+
+`!quality` picks how the tiles (and this layout's canvas page) are encoded:
+
+- **`standard`** — the default, unchanged.
+- **`high`** — 32-bit colour, never a reduced palette, and a light sharpening pass on the
+  background. Files are slightly bigger.
+- **`low`** — dithered 128-colour palette on every tile and on the canvas page; much smaller files
+  that look fine at normal size (dithering shows when zoomed in).
+
+The shared wallpapers in `Output_Images\Backgrounds` are not affected by `!quality`.
 
 ### Tile instructions
 
@@ -704,24 +734,42 @@ than a real bold/italic font face, so they work with any font — see `"TV Mode"
 
 ---
 
-## Diorama effects
+## Special effects
 
-A single switch — the script's global `$DioramaMode`, or a per-layout `!diorama` directive —
-selects one optional treatment for a background before it's split into tiles. None of the bundled
-samples turn this on, so it's off by default in every screenshot above.
+A single switch — the script's global `$SpecialEffect`, or a per-layout `!effect` directive —
+selects one optional treatment. None of the bundled samples turn this on, so it's off by default in
+every screenshot above. (This was called *Diorama effects* before 1.3.0; `$DioramaMode` and
+`!diorama` are still understood.)
+
+**Whole-background effects** are applied to the background *before* it's split into tiles, so every
+tile, merged region and image slice inherits them; buttons, icons, logos and text are composited
+afterwards and stay crisp on top.
 
 - **`none`** — no effect (the default).
+- **`Dim`** — darkens the background (`$EffectDimAmount`, default 40 %), so icons and text stand out.
+- **`Blur`** — Gaussian blur (`$EffectBlurSigma`, default 6).
+- **`Vignette`** — darkens towards the edges (`$EffectVignetteStrength`, default 70 %).
+- **`Grain`** — film-style noise (`$EffectGrainAmount`, default 25). It is random, so it differs on
+  every render.
+- **`Pixelate`** — big square pixels (`$EffectPixelSize`, default 6).
 - **`Tilt-shift`** — a miniature/"tiny model" look: a sharp horizontal focus band with everything
-  else blurred, plus a saturation and contrast boost. It's applied to the whole background
-  *before* it's split, so every tile, merged region, and image-slice inherits it consistently;
-  buttons, icons, logos, and text are composited afterward and stay crisp on top.
-- **`Shadowbox`** — 3D recessed-window depth that enhances `!border`: the greyscale window tiles
-  get an inner shadow along their outward-facing edges so the cut-out reads as sinking into a
-  box. It has no visible effect on a layout that doesn't use `!border`, and it doesn't touch
-  `!frame` islands.
+  else blurred, plus a saturation and contrast boost.
 
-The two effects are independent under the hood, so this is a single either/or switch rather than
-something that can be layered.
+**Window effects** act on `!border` windows:
+
+- **`Frosted glass`** — the plain window tiles (no icon, logo, text, image or merge) show a
+  blurred, lightened copy of the background instead of the greyscale cut-out (`$EffectFrostBlur`
+  8, `$EffectFrostLighten` 15 %). Set `$EffectFrostGreyscale = "yes"` to keep them grey.
+- **`Shadowbox`** — 3D recessed-window depth: the greyscale window tiles get an inner shadow along
+  their outward-facing edges so the cut-out reads as sinking into a box. It has no visible effect on
+  a layout that doesn't use `!border`, and it doesn't touch `!frame` islands.
+
+Good to know:
+
+- It's a single either/or switch; effects can't be layered.
+- The effects change the **tiles' background only**. The canvas wallpaper
+  (`Output_Images\Backgrounds`) is not changed, so a canvas drawn over the same picture stays sharp.
+- The editor previews are approximations; **Render tiles** makes the real thing.
 
 ---
 
@@ -749,8 +797,11 @@ from a gravity anchor, and opacity is `0`–`100`. Current defaults:
   `transparent` (opacity `100` when coloured), inset `0`.
 - **Canvas** — the remote screen is `480x854` px (`$RemoteBackgroundWidth` / `Height`); the grid starts
   at left `0`, top `105`; cell and tile size are `auto` (cell = 480 ÷ columns, tile = the whole cell).
-- **Diorama** — off by default; tilt-shift and shadowbox each have their own blur/focus/shadow
-  tuning variables alongside the mode switch.
+- **Special effect** — `$SpecialEffect` is `none` by default; every effect has its own strength
+  variable (`$EffectDimAmount` 40, `$EffectBlurSigma` 6, `$EffectVignetteStrength` 70,
+  `$EffectGrainAmount` 25, `$EffectFrostBlur` 8, `$EffectFrostLighten` 15, `$EffectFrostGreyscale`
+  no, `$EffectPixelSize` 6), and tilt-shift and shadowbox keep their own tuning variables.
+- **Quality** — `standard` per layout unless `!quality` says otherwise.
 - **Output encoding** — zlib compression level `9`, adaptive row filter, metadata stripped,
   reduced to a 64-colour PNG8 palette (biggest size win, can band smooth gradients — tiles with
   transparency automatically skip palette quantization to avoid alpha artifacts).
@@ -873,7 +924,7 @@ the output folders.)
 ## Sharing the project (GitHub zip)
 
 Double-click **`Make GitHub zip.cmd`**. It builds `Image_Fusionner-v<version>.zip` (for this release
-`Image_Fusionner-v1.2.0.zip`, named from the `VERSION` file) in the folder *above* the project, containing everything needed to run it and nothing that's generated:
+`Image_Fusionner-v1.3.0.zip`, named from the `VERSION` file) in the folder *above* the project, containing everything needed to run it and nothing that's generated:
 
 - left out: `Output_Images\`, `Bin\db\`, `Bin\gui_backups\`, `Bin\gui_cache\`, the editor's logs,
   and any `.zip` files;
@@ -885,14 +936,14 @@ The same rules are in `.gitignore`, so a repository made from this folder skips 
 
 `Bin\magick.exe` and friends are over GitHub's 25 MB limit for drag-and-drop uploads in the
 web page. Push with **git** or **GitHub Desktop** (limit 100 MB per file), or attach the zip to a
-**Release** (limit 2 GB) — which is how `Image_Fusionner-v1.2.0.zip` is published.
+**Release** (limit 2 GB) — which is how `Image_Fusionner-v1.3.0.zip` is published.
 
 ### Making a release
 
-1. Put the new number in `VERSION` (e.g. `1.2.0`) and add a section to `CHANGELOG.md`.
-2. Double-click **`Make GitHub zip.cmd`** → `Image_Fusionner-v1.2.0.zip`.
-3. On GitHub: **Releases → Draft a new release**, tag `v1.2.0`, title *Image_Fusionner 1.2.0*,
-   paste `docs/release-notes/v1.2.0.md` as the description, attach the zip, **Publish**.
+1. Put the new number in `VERSION` (e.g. `1.3.0`) and add a section to `CHANGELOG.md`.
+2. Double-click **`Make GitHub zip.cmd`** → `Image_Fusionner-v1.3.0.zip`.
+3. On GitHub: **Releases → Draft a new release**, tag `v1.3.0`, title *Image_Fusionner 1.3.0*,
+   paste `docs/release-notes/v1.3.0.md` as the description, attach the zip, **Publish**.
 
 ---
 
